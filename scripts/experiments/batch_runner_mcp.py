@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator, Callable
 
@@ -29,6 +30,8 @@ COMMANDER_TOOLS = (
     "commander_recall_robot",
 )
 SIM_TOOLS = ("sim_get_status",)
+A04_TOOLS = ("query_entity_state", "query_request_receipt", "sim_get_status")
+A04_TOKEN_ENV = "AEROWEAVER_A04_TOKEN"
 EXPECTED_TOOLS = COMMANDER_TOOLS + SIM_TOOLS
 
 
@@ -84,9 +87,18 @@ async def open_session(url: str | None = None, *, timeout: float = 20.0) -> Asyn
 
 async def call_tool(session: Any, name: str, arguments: dict | None = None,
                     *, timeout: float = 30.0) -> dict:
-    """调用一个工具并返回 dict；超时/协议错误都抛异常，由调用方记账。"""
+    """调用一个工具并返回 dict；超时/协议错误都抛异常，由调用方记账。
+
+    A04 查询工具要求 Token。老脚本没有把 Token 写进每个调用参数，这里
+    从 AEROWEAVER_A04_TOKEN 读取并补上；显式传了 token 时以调用方为准。
+    """
+    args = dict(arguments or {})
+    if name in A04_TOOLS and "token" not in args:
+        token = os.getenv(A04_TOKEN_ENV, "").strip()
+        if token:
+            args["token"] = token
     result = await asyncio.wait_for(
-        session.call_tool(name, arguments or {}), timeout=max(0.5, float(timeout)),
+        session.call_tool(name, args), timeout=max(0.5, float(timeout)),
     )
     return tool_payload(result)
 
