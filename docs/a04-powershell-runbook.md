@@ -149,8 +149,7 @@ raw 的版本锚点在没有 `versions` 映射时是：
 v1=58.8s，v2=450.0s
 ```
 
-其它 `vN` 或裸数字时间按最近完整帧查找；有 `versions.json` /
-`manifest.versions` 时优先使用显式版本表。
+其它 `vN` 或裸数字时间按最近完整帧查找；有 `manifest.versions` 时优先使用显式版本表。
 
 ## 3. 真实 AFSIM 实时录制
 

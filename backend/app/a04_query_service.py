@@ -791,16 +791,6 @@ class RawSource(QuerySource):
         manifest_versions = run.manifest.get("versions")
         if isinstance(manifest_versions, dict):
             mapping.update(manifest_versions)
-        sidecar = run.raw_dir / "versions.json"
-        if sidecar.is_file():
-            try:
-                data = _load_json(sidecar)
-                if isinstance(data.get("versions"), dict):
-                    mapping.update(data["versions"])
-                else:
-                    mapping.update(data)
-            except (OSError, ValueError):
-                logger.warning("无法读取 raw 版本表: %s", sidecar)
         with self._lock:
             self._version_cache[run.run_id] = mapping
         return mapping
